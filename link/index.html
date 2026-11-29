@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i5RH4GfDKa4VB8fKkQLii41wfQSUtf6yW6n9N/m3PSQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PwPKM+al1VwZv1WGiX1WVm+vgO3dHh1W+8vMJZucKFM='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Link a device - Pickled Drip</title>
 <style>
   :root { color-scheme: dark; }
@@ -29,7 +29,7 @@
   <section id="ok" hidden>
     <div class="code" id="code" aria-label="Link code"></div>
     <a class="btn" id="open" href="#">Open in Pickled Drip</a>
-    <p>Open Pickled Drip on this device &rarr; Settings &rarr; Link a device, and enter this code</p>
+    <p id="how">Open Pickled Drip on this device &rarr; Settings &rarr; Link a device, and enter this code</p>
   </section>
   <section id="bad" hidden>
     <div class="err">Invalid code</div>
@@ -39,11 +39,17 @@
 </main>
 <script>
 (function () {
-  var raw = new URLSearchParams(window.location.search).get("c");
+  var q = new URLSearchParams(window.location.search);
+  var join = q.get("c") === null && q.get("j") !== null;
+  var raw = join ? q.get("j") : (q.get("c") !== null ? q.get("c") : window.location.hash.replace(/^#/, ""));
   var c = raw === null ? "" : raw.trim().toUpperCase();
   if (/^[A-HJ-NP-Z2-9]{8}$/.test(c)) {
     document.getElementById("code").textContent = c;
-    document.getElementById("open").setAttribute("href", "pickleddrip://link?c=" + encodeURIComponent(c));
+    document.getElementById("open").setAttribute("href", "pickleddrip://link?" + (join ? "j=" : "c=") + encodeURIComponent(c));
+    if (join) {
+      document.getElementById("open").textContent = "Approve in Pickled Drip";
+      document.getElementById("how").textContent = "Your TV wants to join your account. Open Pickled Drip on this device, signed in, to approve it. The TV shows the same code.";
+    }
     document.getElementById("ok").hidden = false;
   } else {
     document.getElementById("bad").hidden = false;
