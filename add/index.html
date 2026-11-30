@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="pd-api" content="https://twkqfwxdraajfepdykjj.supabase.co">
+<title>Add your playlist - Pickled Drip</title>
+<style>
+  :root { color-scheme: dark; --ground: #0B0B0C; --card: #161618; --raised: #212124; --ink: #F4F2EE; --dim: #A3A09A;
+          --teal: #1FC9AD; --teal-deep: #00A88F; --warn: #FF8A7A; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 17px;
+         line-height: 1.45; padding: max(20px, env(safe-area-inset-top)) 16px 40px; min-height: 100vh; }
+  main { max-width: 30rem; margin: 0 auto; }
+  .brand { font-weight: 800; letter-spacing: .02em; color: var(--teal); font-size: .95rem; margin: 0 0 1.25rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .5rem; }
+  p { color: var(--dim); margin: .5rem 0 0; }
+  .pair { display: flex; align-items: center; gap: .6rem; margin: 1rem 0 1.25rem; color: var(--dim); font-size: .95rem; }
+  .pair b { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .1em; font-size: 1.05rem; }
+  .tabs { display: flex; background: var(--card); border-radius: 12px; padding: 4px; gap: 4px; margin: 0 0 1rem; }
+  .tabs button { flex: 1; border: 0; border-radius: 9px; padding: .7rem .5rem; font: inherit; font-weight: 600; font-size: .98rem;
+                 background: transparent; color: var(--dim); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(31,201,173,.55); }
+  label { display: block; font-size: .85rem; font-weight: 600; color: var(--dim); margin: .9rem 0 .35rem; }
+  label small { font-weight: 400; }
+  input { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--card); border: 1px solid #2A2A2E;
+          border-radius: 10px; padding: .8rem .85rem; outline: none; }
+  input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(31,201,173,.22); }
+  input[aria-invalid="true"] { border-color: var(--warn); }
+  .pw { display: flex; gap: .5rem; }
+  .pw input { flex: 1; }
+  .ghost { border: 1px solid #2A2A2E; background: var(--card); color: var(--ink); border-radius: 10px; padding: 0 .9rem; font: inherit;
+           font-size: .9rem; cursor: pointer; }
+  .go { display: block; width: 100%; margin: 1.4rem 0 0; border: 0; border-radius: 999px; padding: 1rem; font: inherit; font-weight: 700;
+        font-size: 1.08rem; background: var(--teal); color: #04221D; cursor: pointer; }
+  .go:active { background: var(--teal-deep); }
+  .go[disabled] { opacity: .55; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .lock { display: flex; gap: .6rem; align-items: flex-start; margin: 1.1rem 0 0; padding: .85rem .95rem; background: var(--card);
+          border-radius: 12px; color: var(--dim); font-size: .9rem; }
+  .lock svg { flex: none; margin-top: 2px; }
+  .err { color: var(--warn); font-size: .92rem; margin: .4rem 0 0; min-height: 0; }
+  .state { text-align: center; padding-top: 12vh; }
+  .state h1 { font-size: 1.5rem; }
+  .sas { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; font-size: 3.2rem; letter-spacing: .25em;
+         color: var(--teal); margin: 1.2rem 0 .6rem; padding-left: .25em; }
+  .tick { width: 56px; height: 56px; border-radius: 50%; background: rgba(31,201,173,.16); display: inline-flex; align-items: center;
+          justify-content: center; margin-bottom: 1rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">PICKLED DRIP</div>
+
+  <section id="s-load" class="state"><p>Connecting to your TV…</p></section>
+
+  <section id="s-form" hidden>
+    <h1>Add your playlist</h1>
+    <p>Type or paste it here and it goes straight to your TV.</p>
+    <div class="pair">Your TV shows <b id="code"></b></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="t-m3u" aria-selected="true">M3U link</button>
+      <button type="button" role="tab" id="t-xt" aria-selected="false">Xtream login</button>
+    </div>
+    <div id="f-m3u">
+      <label for="url">Playlist address</label>
+      <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="http://…/get.php?…  or  …/playlist.m3u">
+    </div>
+    <div id="f-xt" hidden>
+      <label for="server">Server <small>(with its port, e.g. http://example.com:8080)</small></label>
+      <input id="server" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label for="user">Username</label>
+      <input id="user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label for="pass">Password</label>
+      <div class="pw"><input id="pass" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="ghost" id="show">Show</button></div>
+    </div>
+    <label for="guide">Guide address <small>(optional, .xml or .xml.gz)</small></label>
+    <input id="guide" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label for="name">Name <small>(optional)</small></label>
+    <input id="name" type="text" autocomplete="off" maxlength="40">
+    <div class="err" id="err" role="alert"></div>
+    <button type="button" class="go" id="send">Send to my TV</button>
+    <div class="lock">
+      <svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="8" width="14" height="10" rx="2" fill="#1FC9AD"/><path d="M4 8V5a4 4 0 0 1 8 0v3" stroke="#1FC9AD" stroke-width="2" fill="none"/></svg>
+      <span>Encrypted on this phone for your TV only. Our server just passes it along and can't read it. The code works once and runs out in 10 minutes.</span>
+    </div>
+  </section>
+
+  <section id="s-done" class="state" hidden>
+    <div class="tick"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path d="M2 10l7 7L24 2" stroke="#1FC9AD" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Sent to your TV</h1>
+    <p>Your TV now asks to add it. Check it shows the same match code:</p>
+    <div class="sas" id="sas"></div>
+    <p>If it does, choose <b style="color:#F4F2EE">Add it</b> on the TV. If it doesn't, choose Don't add.</p>
+  </section>
+
+  <section id="s-stop" class="state" hidden>
+    <h1 id="stop-h"></h1>
+    <p id="stop-p"></p>
+  </section>
+
+  <noscript><p>This page needs JavaScript to encrypt your playlist on this phone.</p></noscript>
+</main>
+<script>
+"use strict";
+/*CORE-START*/
+// Pickled Drip "Add from your phone", v1 (docs/PICKLED_DRIP_PLAYLISTS.md › From your phone).
+// ECDH P-256 (a fresh key on this phone, the TV's from the QR's #fragment, never from the server)
+// → HKDF-SHA256 (salt = SHA-256 of the version, the code and both public keys) → AES-256-GCM key +
+// a 4-digit match code. The playlist is sealed here; only {phone key, box} is uploaded.
+var PDAdd = (function () {
+  var V = "pickled-drip/add/v1";
+  var te = new TextEncoder();
+  var subtle = (typeof crypto !== "undefined" ? crypto : globalThis.crypto).subtle;
+  function b64u(b) { var s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64u(s) { if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new Error("bad base64");
+    s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+    var bin = atob(s), out = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+  function cat() { var n = 0, i; for (i = 0; i < arguments.length; i++) n += arguments[i].length;
+    var out = new Uint8Array(n), o = 0; for (i = 0; i < arguments.length; i++) { out.set(arguments[i], o); o += arguments[i].length; } return out; }
+  var ALPHA = /^[2-9A-HJ-NP-Z]{8}$/;
+  function normCode(c) { return String(c || "").toUpperCase().replace(/[\s\-_.]/g, ""); }
+  function tvKey(k) { var raw = unb64u(k); if (raw.length !== 65 || raw[0] !== 4) throw new Error("bad key"); return raw; }
+  async function derive(priv, peerRaw, code, tvRaw, phoneRaw) {
+    var peer = await subtle.importKey("raw", peerRaw, { name: "ECDH", namedCurve: "P-256" }, false, []);
+    var z = new Uint8Array(await subtle.deriveBits({ name: "ECDH", public: peer }, priv, 256));
+    var salt = new Uint8Array(await subtle.digest("SHA-256", cat(te.encode(V), new Uint8Array([0]), te.encode(code), tvRaw, phoneRaw)));
+    var ikm = await subtle.importKey("raw", z, "HKDF", false, ["deriveBits"]);
+    var okm = new Uint8Array(await subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: salt, info: te.encode(V + " key+sas") }, ikm, 288));
+    var n = ((okm[32] << 24) | (okm[33] << 16) | (okm[34] << 8) | okm[35]) >>> 0;
+    var key = await subtle.importKey("raw", okm.slice(0, 32), "AES-GCM", false, ["encrypt", "decrypt"]);
+    return { key: key, sas: String(n % 10000).padStart(4, "0") };
+  }
+  function pad(json) { var b = te.encode(json), n = Math.ceil(b.length / 256) * 256;
+    if (n > 3072) throw new Error("too long"); var out = new Uint8Array(n).fill(32); out.set(b); return out; }
+  // Seal one playlist for the TV whose public key came in the link. `fixed` is for tests only
+  // ({phonePriv: CryptoKey, phoneRaw, nonce}).
+  async function seal(payload, code, tvRaw, fixed) {
+    var priv, phoneRaw, nonce;
+    if (fixed) { priv = fixed.phonePriv; phoneRaw = fixed.phoneRaw; nonce = fixed.nonce; }
+    else {
+      var kp = await subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+      priv = kp.privateKey; phoneRaw = new Uint8Array(await subtle.exportKey("raw", kp.publicKey));
+      nonce = crypto.getRandomValues(new Uint8Array(12));
+    }
+    var d = await derive(priv, tvRaw, code, tvRaw, phoneRaw);
+    var plain = pad(typeof payload === "string" ? payload : JSON.stringify(payload));
+    var ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv: nonce, additionalData: te.encode(V + "|" + code) }, d.key, plain));
+    plain.fill(0);
+    return { phoneKey: b64u(phoneRaw), box: b64u(cat(nonce, ct)), sas: d.sas };
+  }
+  // The TV's side (the apps do this; here for the round-trip test).
+  async function open(box, code, tvPriv, tvRaw, phoneKey) {
+    var phoneRaw = tvKey(phoneKey), d = await derive(tvPriv, phoneRaw, code, tvRaw, phoneRaw), b = unb64u(box);
+    var p = await subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12), additionalData: te.encode(V + "|" + code) }, d.key, b.slice(12));
+    return { plain: new TextDecoder().decode(p).replace(/ +$/, ""), sas: d.sas };
+  }
+  function httpURL(s) { try { var u = new URL(s); return (u.protocol === "http:" || u.protocol === "https:") && u.hostname ? u.href : null; } catch (e) { return null; } }
+  // What the form makes: the same fields the TV's own Add page takes. Returns {payload} or {field, error}.
+  function build(f) {
+    var g = (f.guide || "").trim(), name = (f.name || "").trim().slice(0, 40), out = { v: 1 };
+    if (f.kind === "m3u") {
+      var u = (f.url || "").trim();
+      if (!u) return { field: "url", error: "Type or paste the playlist's address." };
+      if (!httpURL(u) || u.length > 2048) return { field: "url", error: "That isn't a web address. It starts with http:// or https://." };
+      out.kind = "m3u"; out.url = u;
+    } else {
+      var s = (f.server || "").trim(), us = (f.user || "").trim(), pw = f.pass || "";
+      if (!s || !us || !pw) return { field: !s ? "server" : !us ? "user" : "pass", error: "An Xtream login needs the server, the username and the password." };
+      if (!/^https?:\/\//i.test(s)) s = "http://" + s;
+      if (!httpURL(s) || s.length > 512) return { field: "server", error: "That server isn't a web address (e.g. http://example.com:8080)." };
+      if (us.length > 256 || pw.length > 256) return { field: us.length > 256 ? "user" : "pass", error: "That's longer than a login can be." };
+      out.kind = "xtream"; out.server = s; out.username = us; out.password = pw;
+    }
+    if (g) { if (!httpURL(g) || g.length > 2048) return { field: "guide", error: "The guide address isn't a web address. Leave it empty if you don't have one." }; out.guide = g; }
+    if (name) out.name = name;
+    return { payload: out };
+  }
+  // The #fragment: c = pairing code, k = the TV's public key, a = the service's public key.
+  function parseLink(hash) {
+    var q = new URLSearchParams(String(hash || "").replace(/^#/, "")), c = normCode(q.get("c")), k = q.get("k") || "", a = q.get("a") || "";
+    if (!ALPHA.test(c) || !/^[A-Za-z0-9._-]{20,400}$/.test(a)) return null;
+    try { return { code: c, tvRaw: tvKey(k), apikey: a }; } catch (e) { return null; }
+  }
+  return { seal: seal, open: open, build: build, parseLink: parseLink, b64u: b64u, unb64u: unb64u, normCode: normCode, V: V };
+})();
+if (typeof module !== "undefined") module.exports = PDAdd;
+/*CORE-END*/
+(function () {
+  if (typeof document === "undefined") return;
+  var $ = function (id) { return document.getElementById(id); };
+  var api = (document.querySelector('meta[name="pd-api"]') || {}).content;
+  var link = PDAdd.parseLink(location.hash), kind = "m3u", sending = false;
+  function show(id) { ["s-load", "s-form", "s-done", "s-stop"].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function stop(h, p) { $("stop-h").textContent = h; $("stop-p").textContent = p; show("s-stop"); }
+  var again = "On your TV, choose From your phone again for a new code, then scan it.";
+  function rpc(name, body) {
+    var h = { "Content-Type": "application/json", apikey: link.apikey };
+    if (!/^sb_/.test(link.apikey)) h.Authorization = "Bearer " + link.apikey;
+    return fetch(api + "/rest/v1/rpc/" + name, { method: "POST", headers: h, body: JSON.stringify(body), credentials: "omit",
+      cache: "no-store", referrerPolicy: "no-referrer" }).then(function (r) {
+      if (r.status === 404) return { ok: false, error: "unavailable" };
+      return r.json().catch(function () { return {}; }).then(function (j) { return r.ok ? j : { ok: false, error: "server" }; });
+    });
+  }
+  function why(e) {
+    switch (e) {
+      case "expired": return ["This code has run out", again];
+      case "used": return ["This code was already used", again];
+      case "invalid": return ["That code didn't work", again];
+      case "rate_limited": return ["Too many tries", "Wait a few minutes, then try again."];
+      case "unavailable": return ["Not available yet", "Adding from a phone isn't switched on yet. Type the playlist on the TV instead."];
+      default: return null;
+    }
+  }
+  if (!link) { stop("Scan the code on your TV", "Open this page by scanning the QR code your TV shows under Add a playlist › From your phone."); return; }
+  $("code").textContent = link.code.slice(0, 4) + "-" + link.code.slice(4);
+  rpc("playlist_drop_check", { code: link.code }).then(function (j) {
+    if (j && j.ok) { show("s-form"); return; }
+    var w = why(j && j.error); if (w) stop(w[0], w[1]); else stop("Something went wrong", "Check this phone's connection, then scan the code on your TV again.");
+  }, function () { stop("No connection", "This phone couldn't reach Pickled Drip. Check its connection, then reload this page."); });
+
+  function tab(k) {
+    kind = k; $("t-m3u").setAttribute("aria-selected", k === "m3u"); $("t-xt").setAttribute("aria-selected", k === "xtream");
+    $("f-m3u").hidden = k !== "m3u"; $("f-xt").hidden = k !== "xtream"; $("err").textContent = "";
+  }
+  $("t-m3u").onclick = function () { tab("m3u"); };
+  $("t-xt").onclick = function () { tab("xtream"); };
+  $("show").onclick = function () { var p = $("pass"), on = p.type === "password"; p.type = on ? "text" : "password"; this.textContent = on ? "Hide" : "Show"; };
+  ["url", "server", "user", "pass", "guide", "name"].forEach(function (id) { $(id).addEventListener("input", function () { this.removeAttribute("aria-invalid"); $("err").textContent = ""; }); });
+  function wipe() { ["url", "server", "user", "pass", "guide", "name"].forEach(function (id) { $(id).value = ""; }); }
+  $("send").onclick = function () {
+    if (sending) return;
+    var b = PDAdd.build({ kind: kind, url: $("url").value, server: $("server").value, user: $("user").value, pass: $("pass").value, guide: $("guide").value, name: $("name").value });
+    if (b.error) { $("err").textContent = b.error; $(b.field).setAttribute("aria-invalid", "true"); $(b.field).focus(); return; }
+    sending = true; $("send").disabled = true; $("send").textContent = "Sending…";
+    PDAdd.seal(b.payload, link.code, link.tvRaw).then(function (s) {
+      b = null;
+      return rpc("playlist_drop_seal", { code: link.code, phone_key: s.phoneKey, box: s.box }).then(function (j) {
+        if (j && j.ok) { wipe(); $("sas").textContent = s.sas; show("s-done"); return; }
+        var w = why(j && j.error);
+        if (w) { wipe(); stop(w[0], w[1]); return; }
+        throw new Error("server");
+      });
+    }).catch(function () {
+      sending = false; $("send").disabled = false; $("send").textContent = "Send to my TV";
+      $("err").textContent = "It didn't go through. Check this phone's connection and try again.";
+    });
+  };
+})();
+</script>
+</body>
+</html>
