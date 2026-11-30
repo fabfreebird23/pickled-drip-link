@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-waM0wwebjNh+H1SUaDyUInw/+PBQn/EkCUVKuobmgSY='; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="pd-api" content="https://twkqfwxdraajfepdykjj.supabase.co">
 <title>Add your playlist - Pickled Drip</title>
 <style>
@@ -197,6 +197,8 @@ if (typeof module !== "undefined") module.exports = PDAdd;
   var $ = function (id) { return document.getElementById(id); };
   var api = (document.querySelector('meta[name="pd-api"]') || {}).content;
   var link = PDAdd.parseLink(location.hash), kind = "m3u", sending = false;
+  // A second scan in the same tab only changes the #fragment: start over with the new code.
+  window.addEventListener("hashchange", function () { location.reload(); });
   function show(id) { ["s-load", "s-form", "s-done", "s-stop"].forEach(function (s) { $(s).hidden = s !== id; }); }
   function stop(h, p) { $("stop-h").textContent = h; $("stop-p").textContent = p; show("s-stop"); }
   var again = "On your TV, choose From your phone again for a new code, then scan it.";
