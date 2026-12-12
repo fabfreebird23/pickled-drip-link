@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-waM0wwebjNh+H1SUaDyUInw/+PBQn/EkCUVKuobmgSY='; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pKs/Q7Mp42OJjgl4PxZaBEwgp8d4Wg5KzRHh/d78jSM='; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="pd-api" content="https://twkqfwxdraajfepdykjj.supabase.co">
 <title>Add your playlist - Pickled Drip</title>
 <style>
@@ -237,6 +237,29 @@ if (typeof module !== "undefined") module.exports = PDAdd;
   $("show").onclick = function () { var p = $("pass"), on = p.type === "password"; p.type = on ? "text" : "password"; this.textContent = on ? "Hide" : "Show"; };
   ["url", "server", "user", "pass", "guide", "name"].forEach(function (id) { $(id).addEventListener("input", function () { this.removeAttribute("aria-invalid"); $("err").textContent = ""; }); });
   function wipe() { ["url", "server", "user", "pass", "guide", "name"].forEach(function (id) { $(id).value = ""; }); }
+  // After sending, the form stays filled (hidden) until the TV has taken the playlist: a TV that can't
+  // use it gives the code back with a reason (playlist_drop_reopen), and the form comes back with it.
+  // A mailbox without that never answers `retry`, so this just ends with the drop gone or after a minute.
+  var tvSaid = {
+    cant_open: "Your TV got it but couldn't open it. Tap Send to my TV again.",
+    bad_link: "Your TV couldn't use that address. Check it starts with http:// or https://, then send it again."
+  };
+  function watch() {
+    var until = Date.now() + 60000;
+    (function look() {
+      if (Date.now() > until) { wipe(); return; }
+      setTimeout(function () {
+        rpc("playlist_drop_check", { code: link.code }).then(function (j) {
+          if (j && j.ok && tvSaid[j.retry]) {
+            sending = false; $("send").disabled = false; $("send").textContent = "Send to my TV";
+            show("s-form"); $("err").textContent = tvSaid[j.retry]; return;
+          }
+          if (j && j.error === "used") return look();   // the TV hasn't read it yet
+          wipe();                                         // taken (the drop is gone), or can't tell
+        }, function () { look(); });
+      }, 2500);
+    })();
+  }
   $("send").onclick = function () {
     if (sending) return;
     var b = PDAdd.build({ kind: kind, url: $("url").value, server: $("server").value, user: $("user").value, pass: $("pass").value, guide: $("guide").value, name: $("name").value });
@@ -245,7 +268,7 @@ if (typeof module !== "undefined") module.exports = PDAdd;
     PDAdd.seal(b.payload, link.code, link.tvRaw).then(function (s) {
       b = null;
       return rpc("playlist_drop_seal", { code: link.code, phone_key: s.phoneKey, box: s.box }).then(function (j) {
-        if (j && j.ok) { wipe(); $("sas").textContent = s.sas; show("s-done"); return; }
+        if (j && j.ok) { $("sas").textContent = s.sas; show("s-done"); watch(); return; }
         var w = why(j && j.error);
         if (w) { wipe(); stop(w[0], w[1]); return; }
         throw new Error("server");
