@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CEcdAhruwNjPvc2ZW1+2o8BCjV1nHvAdhQK6oddTuqU='; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bn2KfMxWmP5+503poprZWZJmF8gc0m4NR1950W39vRs='; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="pd-api" content="https://twkqfwxdraajfepdykjj.supabase.co">
 <!-- Sign in with Apple on the web needs the Services ID set up (docs/PICKLED_DRIP_ACCOUNTS.md › 15); "off" hides its button. -->
 <meta name="pd-apple-web" content="on">
@@ -153,6 +153,7 @@
   }).then(function (r) {
     var j = r.j || {}, who = email ? "Signed in as " + email + "." : "";
     if (r.status === 404) { stop("Not available yet", "Signing in from a phone isn't switched on yet. Try again after the next app update."); }
+    else if (j.ok && j.result === "protect" && j.new_account) { done(dev === "TV" ? "Now check your TV" : "Now go back to Pickled Drip", "Your " + dev + " isn't in an account yet and asks to start one with this sign-in. Choose Start the account there.", who); store.clear(); }
     else if (j.ok && j.result === "protect") { done(dev === "TV" ? "Now check your TV" : "Now go back to Pickled Drip", "Your " + dev + " asks to keep its account with this sign-in. Choose Protect it there.", who); store.clear(); }
     else if (j.ok && j.result === "join") { done(dev === "TV" ? "Now check your TV" : "Now go back to Pickled Drip", "Your " + dev + " asks to join your account, with the screens already in it. Choose Join there.", who); store.clear(); }
     else if (j.ok && j.result === "already") { done("All set", "This " + dev + " is already in your account. There's nothing else to do.", who); store.clear(); }
