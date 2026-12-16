@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pKs/Q7Mp42OJjgl4PxZaBEwgp8d4Wg5KzRHh/d78jSM='; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nFfez5zGX83Zf69TGHQ0PEqXJS3VyVaErtCKdRLhacE='; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="pd-api" content="https://twkqfwxdraajfepdykjj.supabase.co">
 <title>Add your playlist - Pickled Drip</title>
 <style>
@@ -22,7 +22,7 @@
   .pair { display: flex; align-items: center; gap: .6rem; margin: 1rem 0 1.25rem; color: var(--dim); font-size: .95rem; }
   .pair b { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .1em; font-size: 1.05rem; }
   .tabs { display: flex; background: var(--card); border-radius: 12px; padding: 4px; gap: 4px; margin: 0 0 1rem; }
-  .tabs button { flex: 1; border: 0; border-radius: 9px; padding: .7rem .5rem; font: inherit; font-weight: 600; font-size: .98rem;
+  .tabs button { flex: 1; border: 0; border-radius: 9px; padding: .7rem .3rem; font: inherit; font-weight: 600; font-size: .93rem; white-space: nowrap;
                  background: transparent; color: var(--dim); cursor: pointer; }
   .tabs button[aria-selected="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(31,201,173,.55); }
   label { display: block; font-size: .85rem; font-weight: 600; color: var(--dim); margin: .9rem 0 .35rem; }
@@ -66,6 +66,7 @@
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="t-m3u" aria-selected="true">M3U link</button>
       <button type="button" role="tab" id="t-xt" aria-selected="false">Xtream login</button>
+      <button type="button" role="tab" id="t-rc" aria-selected="false">Setup link</button>
     </div>
     <div id="f-m3u">
       <label for="url">Playlist address</label>
@@ -79,8 +80,28 @@
       <label for="pass">Password</label>
       <div class="pw"><input id="pass" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="ghost" id="show">Show</button></div>
     </div>
+    <div id="f-rc" hidden>
+      <label for="rlink">Setup link</label>
+      <input id="rlink" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…/setup/#r=…">
+      <p id="r-from" hidden>From the setup link you opened on this phone.</p>
+      <div id="r-card" class="lock" hidden style="display:block">
+        <div id="r-domain" style="font-size:1.4rem;font-weight:800;color:#F4F2EE;word-break:break-all"></div>
+        <div id="r-full" style="font-weight:600;color:#F4F2EE;word-break:break-all" hidden></div>
+        <div id="r-intro" style="margin-top:.3rem"></div>
+        <div id="r-http" style="margin-top:.3rem"></div>
+        <div id="r-note" style="margin-top:.3rem;white-space:pre-wrap" hidden></div>
+      </div>
+      <div id="r-login" hidden>
+        <label for="ruser">Email or username</label>
+        <input id="ruser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <label for="rpass">Password</label>
+        <div class="pw"><input id="rpass" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="ghost" id="rshow">Show</button></div>
+      </div>
+    </div>
+    <div id="f-guide">
     <label for="guide">Guide address <small>(optional, .xml or .xml.gz)</small></label>
     <input id="guide" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </div>
     <label for="name">Name <small>(optional)</small></label>
     <input id="name" type="text" autocomplete="off" maxlength="40">
     <div class="err" id="err" role="alert"></div>
@@ -192,6 +213,247 @@ var PDAdd = (function () {
 })();
 if (typeof module !== "undefined") module.exports = PDAdd;
 /*CORE-END*/
+/*RECIPE-START*/
+// Pickled Drip setup links, v1 (docs/PICKLED_DRIP_PLAYLISTS.md › Setup links): the browser's copy of
+// SetupRecipe.swift / SetupRecipe.kt — the same rules, the same fixtures (recipes.json). Embedded
+// in site/setup/index.html and site/add/index.html between the RECIPE markers by embed.py; never
+// edited there. Nothing here talks to a network: a recipe is read, checked, filled and made in the
+// browser, and the login is only ever put into addresses on the recipe's own host.
+var PDRecipe = (function () {
+  var KINDS = { live: 1, movies: 1, series: 1, other: 1 };
+  var TOP = { v: 1, id: 1, n: 1, b: 1, l: 1, g: 1, note: 1 }, ITEM = { p: 1, k: 1, t: 1 };
+  var MAX = { lists: 40, path: 300, name: 40, label: 24, note: 200, id: 40, json: 2000, link: 2800 };
+  var TWO = ["co.uk", "org.uk", "me.uk", "ac.uk", "gov.uk", "ltd.uk", "plc.uk", "net.uk", "com.au", "net.au", "org.au", "co.nz",
+    "net.nz", "org.nz", "co.za", "co.jp", "ne.jp", "or.jp", "com.br", "net.br", "com.mx", "com.ar", "com.tr", "co.in", "net.in",
+    "co.kr", "com.sg", "com.my", "com.ph", "com.cn", "com.tw", "com.hk", "co.il", "com.ua", "com.pl", "com.co", "com.pe", "com.vn"];
+  var SITE = "https://pickleddrip.com/setup/";
+  var te = new TextEncoder();
+
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function control(s, nl) { for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if ((c < 32 && !(nl && c === 10)) || c === 127) return true; } return false; }
+  function ascii(s) { return /^[\x00-\x7f]*$/.test(s); }
+
+  function b64uEncode(str) {
+    var b = te.encode(str), s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64uDecode(s) {
+    if (!s || !/^[A-Za-z0-9_=-]+$/.test(s)) return null;
+    var t = s.replace(/=+$/, "").replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "=";
+    try { var bin = atob(t), out = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+    catch (e) { return null; }
+  }
+
+  // RFC 3986 unreserved characters kept; every other UTF-8 byte %XX (upper case).
+  function encode(s) {
+    var b = te.encode(String(s)), out = "";
+    for (var i = 0; i < b.length; i++) {
+      var c = b[i];
+      if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 45 || c === 46 || c === 95 || c === 126) out += String.fromCharCode(c);
+      else out += "%" + (c < 16 ? "0" : "") + c.toString(16).toUpperCase();
+    }
+    return out;
+  }
+
+  function ipv4(h) {
+    var p = h.split("."); if (p.length !== 4) return null;
+    var out = [];
+    for (var i = 0; i < 4; i++) {
+      var x = p[i];
+      if (!/^[0-9]{1,3}$/.test(x) || (x.length > 1 && x[0] === "0")) return null;
+      var n = parseInt(x, 10); if (n > 255) return null; out.push(n);
+    }
+    return out;
+  }
+  function publicIPv4(a) {
+    if (a[0] === 0 || a[0] === 10 || a[0] === 127) return false;
+    if (a[0] === 169 && a[1] === 254) return false;
+    if (a[0] === 192 && a[1] === 168) return false;
+    if (a[0] === 172 && a[1] >= 16 && a[1] <= 31) return false;
+    if (a[0] === 100 && a[1] >= 64 && a[1] <= 127) return false;
+    if (a[0] >= 224) return false;
+    return true;
+  }
+  function hostOK(h) {
+    if (h.length < 1 || h.length > 253 || h[h.length - 1] === ".") return false;
+    var ip = ipv4(h); if (ip) return publicIPv4(ip);
+    var labels = h.split("."); if (labels.length < 2) return false;
+    for (var i = 0; i < labels.length; i++) {
+      var l = labels[i];
+      if (l.length < 1 || l.length > 63 || !/^[a-z0-9-]+$/.test(l) || l[0] === "-" || l[l.length - 1] === "-") return false;
+    }
+    if (/^[0-9]+$/.test(labels[labels.length - 1])) return false;
+    if (h === "localhost" || /\.localhost$/.test(h) || /\.local$/.test(h)) return false;
+    return true;
+  }
+  // "http(s)://host[:port][/]" → {scheme, host, port} or null.
+  function base(b) {
+    var lower = b.toLowerCase(), scheme;
+    if (lower.indexOf("https://") === 0) scheme = "https"; else if (lower.indexOf("http://") === 0) scheme = "http"; else return null;
+    var rest = b.slice(scheme.length + 3);
+    if (rest[rest.length - 1] === "/") rest = rest.slice(0, -1);
+    if (!rest || !ascii(rest) || /[@\/?#\[\]\\ ]/.test(rest)) return null;
+    var host = rest, port = scheme === "https" ? 443 : 80, c = rest.lastIndexOf(":");
+    if (c >= 0) {
+      host = rest.slice(0, c); var ps = rest.slice(c + 1);
+      if (!/^[0-9]+$/.test(ps)) return null;
+      port = parseInt(ps, 10); if (port < 1 || port > 65535) return null;
+    }
+    host = host.toLowerCase();
+    return hostOK(host) ? { scheme: scheme, host: host, port: port } : null;
+  }
+  function pathOK(p) {
+    if (typeof p !== "string" || p[0] !== "/" || p.length > MAX.path || p.indexOf("//") >= 0 || p.indexOf("..") >= 0 || /[\\@# ]/.test(p) || !ascii(p) || control(p, false)) return false;
+    var s = p.split("{username}").join("").split("{password}").join("");
+    return s.indexOf("{") < 0 && s.indexOf("}") < 0;
+  }
+  function domain(h) {
+    if (ipv4(h)) return h;
+    var l = h.split("."); if (l.length <= 2) return h;
+    return l.slice(TWO.indexOf(l.slice(-2).join(".")) >= 0 ? -3 : -2).join(".");
+  }
+  function baseOf(r) { var d = (r.scheme === "https" && r.port === 443) || (r.scheme === "http" && r.port === 80); return r.scheme + "://" + r.host + (d ? "" : ":" + r.port); }
+  function origin(url) {
+    try { var u = new URL(url); if (u.username || u.password) return null; var s = u.protocol.replace(":", "");
+      return s + "|" + u.hostname.toLowerCase() + "|" + (u.port ? parseInt(u.port, 10) : (s === "https" ? 443 : 80)); } catch (e) { return null; }
+  }
+  function fillOne(r, path, user, pass) {
+    var s = baseOf(r) + path.split("{username}").join(encode(user)).split("{password}").join(encode(pass));
+    if (origin(s) !== r.scheme + "|" + r.host + "|" + r.port) throw new Error("off origin");
+    return s;
+  }
+  function fill(r, user, pass) {
+    return { links: r.lists.map(function (l) { var o = { url: fillOne(r, l.path, user, pass), kind: l.kind }; if (l.label) o.label = l.label; return o; }),
+             guide: r.guide ? fillOne(r, r.guide, user, pass) : null };
+  }
+
+  // A recipe's JSON text → {recipe} or {error: "invalid" | "newer"}.
+  function parseJSON(text) {
+    var bad = { error: "invalid" };
+    if (typeof text !== "string" || te.encode(text).length > MAX.json) return bad;
+    var o; try { o = JSON.parse(text); } catch (e) { return bad; }
+    if (!o || typeof o !== "object" || Array.isArray(o)) return bad;
+    if (typeof o.v !== "number" || !Number.isInteger(o.v)) return bad;
+    if (o.v > 1) return { error: "newer" };
+    if (o.v !== 1) return bad;
+    for (var k in o) if (own(o, k) && !own(TOP, k)) return bad;
+    var id = null;
+    if (own(o, "id")) { if (typeof o.id !== "string" || o.id.length < 1 || o.id.length > MAX.id || !/^[A-Za-z0-9._-]+$/.test(o.id)) return bad; id = o.id; }
+    if (typeof o.n !== "string") return bad;
+    var name = o.n.trim(); if (name.length < 1 || name.length > MAX.name || control(name, false)) return bad;
+    if (typeof o.b !== "string") return bad;
+    var b = base(o.b); if (!b) return bad;
+    if (!Array.isArray(o.l) || o.l.length < 1 || o.l.length > MAX.lists) return bad;
+    var lists = [];
+    for (var i = 0; i < o.l.length; i++) {
+      var d = o.l[i]; if (!d || typeof d !== "object" || Array.isArray(d)) return bad;
+      for (var kk in d) if (own(d, kk) && !own(ITEM, kk)) return bad;
+      if (!pathOK(d.p)) return bad;
+      var kind = "other";
+      if (own(d, "k")) { if (typeof d.k !== "string" || !own(KINDS, d.k)) return bad; kind = d.k; }
+      var label = null;
+      if (own(d, "t")) { if (typeof d.t !== "string" || d.t.length > MAX.label || control(d.t, false)) return bad; label = d.t.trim() || null; }
+      lists.push({ path: d.p, kind: kind, label: label });
+    }
+    var guide = null;
+    if (own(o, "g")) { if (!pathOK(o.g)) return bad; guide = o.g; }
+    var note = null;
+    if (own(o, "note")) { if (typeof o.note !== "string" || o.note.length > MAX.note || control(o.note, true)) return bad; note = o.note.trim() || null; }
+    var r = { id: id, name: name, scheme: b.scheme, host: b.host, port: b.port, lists: lists, guide: guide, note: note, raw: text };
+    try { fill(r, "u@/?#&:", "p@/?#&:"); } catch (e) { return bad; }
+    r.secure = r.scheme === "https"; r.domain = domain(r.host); r.base = baseOf(r);
+    r.needsLogin = lists.concat(guide ? [{ path: guide }] : []).some(function (l) { return /\{(username|password)\}/.test(l.path); });
+    return { recipe: r };
+  }
+
+  // A setup link (the recipe in the #fragment as r=…), or the bare r=… / recipe.
+  function parse(link) {
+    var s = String(link || "").trim();
+    if (!s || s.length > MAX.link) return { error: "invalid" };
+    var hash = s.indexOf("#"), frag = hash >= 0 ? s.slice(hash + 1) : s, r = null;
+    frag.split("&").forEach(function (p) { if (p.indexOf("r=") === 0) r = p.slice(2); });
+    if (r === null && hash < 0 && !/[=\/]/.test(s)) r = s;
+    var bytes = r === null ? null : b64uDecode(r);
+    if (!bytes) return { error: "invalid" };
+    var text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e) { return { error: "invalid" }; }
+    return parseJSON(text);
+  }
+
+  var WORDS = { invalid: "This setup link isn't valid.", newer: "This setup link is from a newer version of Pickled Drip — update the app." };
+  function intro(r) { return "This setup adds " + r.lists.length + (r.lists.length === 1 ? " list" : " lists") + " from " + r.domain + ". It wasn't made by Pickled Drip."; }
+  function transport(r) { return r.secure ? "Encrypted (https)" : "Not encrypted (http): the login travels as plain text"; }
+
+  // ---- the maker: one example link with your own login → templates, never the login itself.
+
+  // The login in an example link: username=/password= (or user=/pass=, u=/p=) query values, or
+  // Xtream's /live/<user>/<pass>/… and /<user>/<pass>/<n> shapes.
+  function detect(example) {
+    var u; try { u = new URL(String(example).trim()); } catch (e) { return null; }
+    var q = u.searchParams, user = q.get("username") || q.get("user") || q.get("u") || "", pass = q.get("password") || q.get("pass") || q.get("p") || "";
+    if (!user || !pass) {
+      var seg = u.pathname.split("/").filter(Boolean).map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
+      var i = ["live", "movie", "series", "get"].indexOf((seg[0] || "").toLowerCase()) >= 0 ? 1 : 0;
+      if (seg.length >= i + 2) { user = user || seg[i]; pass = pass || seg[i + 1]; }
+    }
+    return user && pass ? { user: user, pass: pass } : null;
+  }
+
+  // An example link with the login in it → {base, path} with {username}/{password} in its place.
+  function template(example, user, pass) {
+    var u; try { u = new URL(String(example).trim()); } catch (e) { return { error: "That isn't a web address." }; }
+    if (u.protocol !== "http:" && u.protocol !== "https:") return { error: "It has to start with http:// or https://." };
+    if (u.username || u.password) return { error: "Put the login in the link's path or query, not before the server's name." };
+    if (!user || !pass) return { error: "Say which part is the username and which is the password." };
+    var b = u.protocol + "//" + u.host, p = u.pathname + u.search;
+    function swap(s, v, ph) { [v, encodeURIComponent(v), encode(v)].forEach(function (f) { if (f) s = s.split(f).join(ph); }); return s; }
+    // The longer one first, so a username inside the password isn't cut out of it.
+    if (pass.length >= user.length) { p = swap(p, pass, "{password}"); p = swap(p, user, "{username}"); }
+    else { p = swap(p, user, "{username}"); p = swap(p, pass, "{password}"); }
+    if (p.indexOf("{username}") < 0 && p.indexOf("{password}") < 0) return { error: "Your login wasn't found in that link." };
+    return { base: b, path: p };
+  }
+
+  // Make the recipe and its link. `spec` = {name, id, lists: [{example, kind, label}], guide, note};
+  // the login is used to find itself in the examples and is checked to be nowhere in the output.
+  function make(spec, user, pass) {
+    if (String(user).length < 3 || String(pass).length < 3) return { error: "The username and password must be at least 3 characters to be found and taken out safely." };
+    var out = { v: 1 }, baseURL = null;
+    if (spec.id) out.id = spec.id;
+    out.n = String(spec.name || "").trim();
+    out.l = [];
+    var all = (spec.lists || []).filter(function (l) { return String(l.example || "").trim(); });
+    if (!all.length) return { error: "Paste at least one link." };
+    for (var i = 0; i < all.length; i++) {
+      var t = template(all[i].example, user, pass);
+      if (t.error) return { error: "Link " + (i + 1) + ": " + t.error };
+      if (baseURL === null) baseURL = t.base; else if (t.base.toLowerCase() !== baseURL.toLowerCase()) return { error: "Link " + (i + 1) + " is on another server. Every link has to be on " + baseURL + "." };
+      var item = { p: t.path }; if (all[i].kind && all[i].kind !== "other") item.k = all[i].kind; if (all[i].label) item.t = String(all[i].label).trim();
+      out.l.push(item);
+    }
+    out.b = baseURL;
+    if (String(spec.guide || "").trim()) {
+      var g = template(spec.guide, user, pass);
+      if (g.error && g.error !== "Your login wasn't found in that link.") return { error: "Guide: " + g.error };
+      var gb = g.base || (function () { try { var x = new URL(String(spec.guide).trim()); return x.protocol + "//" + x.host; } catch (e) { return null; } })();
+      if (!gb || gb.toLowerCase() !== baseURL.toLowerCase()) return { error: "The guide link has to be on " + baseURL + " too." };
+      out.g = g.path || (function () { var x = new URL(String(spec.guide).trim()); return x.pathname + x.search; })();
+    }
+    if (String(spec.note || "").trim()) out.note = String(spec.note).trim();
+    var text = JSON.stringify(out);
+    var checked = parseJSON(text);
+    if (checked.error) return { error: "That doesn't make a valid setup link (check the name, the links and their kinds)." };
+    // The login must not be in what is shared, in any form.
+    var low = text.toLowerCase();
+    var forms = [user, pass, encodeURIComponent(user), encodeURIComponent(pass), encode(user), encode(pass)];
+    for (var j = 0; j < forms.length; j++) if (forms[j] && low.indexOf(String(forms[j]).toLowerCase()) >= 0) return { error: "Your login is still in one of the links, so no setup link was made. Check that each link uses the same username and password." };
+    return { json: text, link: SITE + "#r=" + b64uEncode(text), recipe: checked.recipe };
+  }
+
+  return { parse: parse, parseJSON: parseJSON, fill: fill, encode: encode, domain: domain, detect: detect, template: template, make: make,
+           b64uEncode: b64uEncode, words: WORDS, intro: intro, transport: transport, SITE: SITE, MAX: MAX };
+})();
+if (typeof module !== "undefined") module.exports.PDRecipe = PDRecipe;
+/*RECIPE-END*/
 (function () {
   if (typeof document === "undefined") return;
   var $ = function (id) { return document.getElementById(id); };
@@ -229,14 +491,39 @@ if (typeof module !== "undefined") module.exports = PDAdd;
   }, function () { stop("No connection", "This phone couldn't reach Pickled Drip. Check its connection, then reload this page."); });
 
   function tab(k) {
-    kind = k; $("t-m3u").setAttribute("aria-selected", k === "m3u"); $("t-xt").setAttribute("aria-selected", k === "xtream");
-    $("f-m3u").hidden = k !== "m3u"; $("f-xt").hidden = k !== "xtream"; $("err").textContent = "";
+    kind = k; $("t-m3u").setAttribute("aria-selected", k === "m3u"); $("t-xt").setAttribute("aria-selected", k === "xtream"); $("t-rc").setAttribute("aria-selected", k === "recipe");
+    $("f-m3u").hidden = k !== "m3u"; $("f-xt").hidden = k !== "xtream"; $("f-rc").hidden = k !== "recipe"; $("f-guide").hidden = k === "recipe"; $("err").textContent = "";
   }
   $("t-m3u").onclick = function () { tab("m3u"); };
   $("t-xt").onclick = function () { tab("xtream"); };
+  $("t-rc").onclick = function () { tab("recipe"); };
+  // A setup link (docs/PICKLED_DRIP_PLAYLISTS.md › Setup links): checked here with the same rules as
+  // the apps; the host is shown before the login is typed; the TV checks it again and asks first.
+  var recipe = null;
+  function showRecipe() {
+    var p = $("rlink").value.trim() ? PDRecipe.parse($("rlink").value) : null;
+    recipe = p && p.recipe ? p.recipe : null;
+    $("r-card").hidden = !recipe; $("r-login").hidden = !recipe || !recipe.needsLogin;
+    if (p && p.error) $("err").textContent = PDRecipe.words[p.error];
+    if (!recipe) return;
+    $("err").textContent = "";
+    $("r-domain").textContent = recipe.domain;
+    $("r-full").textContent = recipe.host; $("r-full").hidden = recipe.host === recipe.domain;
+    $("r-intro").textContent = PDRecipe.intro(recipe);
+    $("r-http").textContent = PDRecipe.transport(recipe); $("r-http").style.color = recipe.secure ? "" : "#FF8A7A";
+    $("r-note").textContent = recipe.note ? "Note from whoever made this link: " + recipe.note : ""; $("r-note").hidden = !recipe.note;
+    if (!$("name").value) $("name").value = recipe.name;
+  }
+  $("rlink").addEventListener("input", showRecipe);
+  $("rshow").onclick = function () { var p = $("rpass"), on = p.type === "password"; p.type = on ? "text" : "password"; this.textContent = on ? "Hide" : "Show"; };
+  // A setup link opened on this phone in the last 30 minutes (the /setup page's Send to my TV; same site only).
+  try {
+    var kept = JSON.parse(localStorage.getItem("pd.setup") || "null");
+    if (kept && Date.now() - kept.at < 30 * 60000 && kept.link) { $("rlink").value = kept.link; $("r-from").hidden = false; tab("recipe"); showRecipe(); }
+  } catch (e) {}
   $("show").onclick = function () { var p = $("pass"), on = p.type === "password"; p.type = on ? "text" : "password"; this.textContent = on ? "Hide" : "Show"; };
-  ["url", "server", "user", "pass", "guide", "name"].forEach(function (id) { $(id).addEventListener("input", function () { this.removeAttribute("aria-invalid"); $("err").textContent = ""; }); });
-  function wipe() { ["url", "server", "user", "pass", "guide", "name"].forEach(function (id) { $(id).value = ""; }); }
+  ["url", "server", "user", "pass", "guide", "name", "ruser", "rpass"].forEach(function (id) { $(id).addEventListener("input", function () { this.removeAttribute("aria-invalid"); $("err").textContent = ""; }); });
+  function wipe() { ["url", "server", "user", "pass", "guide", "name", "ruser", "rpass"].forEach(function (id) { $(id).value = ""; }); }
   // After sending, the form stays filled (hidden) until the TV has taken the playlist: a TV that can't
   // use it gives the code back with a reason (playlist_drop_reopen), and the form comes back with it.
   // A mailbox without that never answers `retry`, so this just ends with the drop gone or after a minute.
@@ -260,15 +547,26 @@ if (typeof module !== "undefined") module.exports = PDAdd;
       }, 2500);
     })();
   }
+  // The recipe as it came, with the login: the TV fills the addresses itself (only on the recipe's host).
+  function buildRecipe() {
+    if (!recipe) return { field: "rlink", error: "Paste the setup link you were given." };
+    var u = $("ruser").value.trim(), pw = $("rpass").value, name = $("name").value.trim().slice(0, 40);
+    if (recipe.needsLogin && (!u || !pw)) return { field: !u ? "ruser" : "rpass", error: "Type your email or username and your password." };
+    if (u.length > 256 || pw.length > 256) return { field: u.length > 256 ? "ruser" : "rpass", error: "That's longer than a login can be." };
+    var out = { v: 1, kind: "recipe", recipe: JSON.parse(recipe.raw) };
+    if (u) out.username = u; if (pw) out.password = pw; if (name) out.name = name;
+    if (new TextEncoder().encode(JSON.stringify(out)).length > 3072) return { field: "rlink", error: "This setup link is too big to send to a TV. Open it in Pickled Drip on the TV's own keyboard instead." };
+    return { payload: out };
+  }
   $("send").onclick = function () {
     if (sending) return;
-    var b = PDAdd.build({ kind: kind, url: $("url").value, server: $("server").value, user: $("user").value, pass: $("pass").value, guide: $("guide").value, name: $("name").value });
+    var b = kind === "recipe" ? buildRecipe() : PDAdd.build({ kind: kind, url: $("url").value, server: $("server").value, user: $("user").value, pass: $("pass").value, guide: $("guide").value, name: $("name").value });
     if (b.error) { $("err").textContent = b.error; $(b.field).setAttribute("aria-invalid", "true"); $(b.field).focus(); return; }
     sending = true; $("send").disabled = true; $("send").textContent = "Sending…";
     PDAdd.seal(b.payload, link.code, link.tvRaw).then(function (s) {
       b = null;
       return rpc("playlist_drop_seal", { code: link.code, phone_key: s.phoneKey, box: s.box }).then(function (j) {
-        if (j && j.ok) { $("sas").textContent = s.sas; show("s-done"); watch(); return; }
+        if (j && j.ok) { try { localStorage.removeItem("pd.setup"); } catch (e) {} $("sas").textContent = s.sas; show("s-done"); watch(); return; }
         var w = why(j && j.error);
         if (w) { wipe(); stop(w[0], w[1]); return; }
         throw new Error("server");
