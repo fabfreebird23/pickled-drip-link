@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0FACpWXOBVbUWlFL6IM7JzH91MQZo2RIVY9zL7UBJ6o='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Set up from a link - Pickled Drip</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nStXShWNIMPGet0hRaJOEr2aOdt3HDNDgxQK6mtHNt8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Setup links - Pickled Drip</title>
 <style>
   :root { color-scheme: dark; --ground: #0B0B0C; --card: #161618; --raised: #212124; --ink: #F4F2EE; --dim: #A3A09A;
           --teal: #1FC9AD; --teal-deep: #00A88F; --warn: #FF8A7A; }
@@ -14,35 +14,42 @@
   html, body { margin: 0; background: var(--ground); color: var(--ink); }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 17px;
          line-height: 1.45; padding: max(20px, env(safe-area-inset-top)) 16px 40px; min-height: 100vh; }
-  main { max-width: 32rem; margin: 0 auto; }
+  main { max-width: 30rem; margin: 0 auto; }
   .brand { font-weight: 800; letter-spacing: .02em; color: var(--teal); font-size: .95rem; margin: 0 0 1.25rem; }
   h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .5rem; }
-  h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+  h2 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
   p { color: var(--dim); margin: .5rem 0 0; }
-  .host { background: var(--card); border-radius: 14px; padding: 1rem 1.1rem; margin: 1rem 0 0; }
-  .host .domain { font-size: 1.7rem; font-weight: 800; color: var(--ink); word-break: break-all; }
-  .host .full { font-size: 1rem; font-weight: 600; color: var(--ink); word-break: break-all; margin-top: .15rem; }
-  .host .http { color: var(--warn); }
+  .card { background: var(--card); border-radius: 14px; padding: 1rem 1.1rem; margin: 1rem 0 0; }
+  .domain { font-size: 1.7rem; font-weight: 800; color: var(--ink); word-break: break-all; }
+  .full { font-size: 1rem; font-weight: 600; color: var(--ink); word-break: break-all; margin-top: .15rem; }
+  .warn { color: var(--warn); }
   .note { white-space: pre-wrap; }
-  .go { display: block; width: 100%; margin: 1.1rem 0 0; border: 0; border-radius: 999px; padding: 1rem; font: inherit; font-weight: 700;
+  .go { display: block; width: 100%; margin: 1rem 0 0; border: 0; border-radius: 999px; padding: 1rem; font: inherit; font-weight: 700;
         background: var(--teal); color: #06201B; cursor: pointer; text-align: center; text-decoration: none; }
   .go.alt { background: var(--raised); color: var(--ink); }
   .go:active { background: var(--teal-deep); }
-  .steps { background: var(--card); border-radius: 12px; padding: .9rem 1rem; margin: 1rem 0 0; color: var(--dim); font-size: .95rem; }
+  .link { background: none; border: 0; color: var(--teal); font: inherit; padding: .6rem 0 0; cursor: pointer; text-decoration: underline; }
+  ol { color: var(--dim); padding-left: 1.3rem; margin: .4rem 0 0; }
+  ol li { margin: .45rem 0; }
+  ol b, p b { color: var(--ink); }
+  .said { background: rgba(31,201,173,.12); border-radius: 12px; padding: .8rem 1rem; margin: 1rem 0 0; color: var(--ink); }
   label { display: block; font-size: .85rem; font-weight: 600; color: var(--dim); margin: .9rem 0 .35rem; }
-  label small { font-weight: 400; }
-  input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--card); border: 1px solid #2A2A2E;
+  input, select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--card); border: 1px solid #2A2A2E;
           border-radius: 10px; padding: .8rem .85rem; outline: none; }
-  textarea { min-height: 7rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
-  input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(31,201,173,.22); }
-  .row { display: grid; grid-template-columns: 1fr 8.5rem; gap: .5rem; margin-top: .6rem; }
-  .ghost { border: 1px solid #2A2A2E; background: var(--card); color: var(--ink); border-radius: 10px; padding: .7rem .9rem; font: inherit;
-           font-size: .9rem; cursor: pointer; margin-top: .6rem; }
-  .err { color: var(--warn); font-size: .92rem; margin: .6rem 0 0; }
+  input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(31,201,173,.22); }
+  .shown { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; color: var(--dim);
+           background: var(--card); border-radius: 10px; padding: .8rem; margin-top: .8rem; }
+  mark { border-radius: 4px; padding: 0 2px; color: #06201B; }
+  mark.user { background: #FFD27A; } mark.pass { background: #7ADFFF; }
+  .found { margin-top: .6rem; color: var(--ink); }
+  .found span { display: inline-block; border-radius: 4px; padding: 0 4px; color: #06201B; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .row { display: grid; grid-template-columns: 1fr 7.5rem; gap: .5rem; margin-top: .6rem; }
+  .err { color: var(--warn); font-size: .95rem; margin: .7rem 0 0; }
   .qr { background: #fff; border-radius: 12px; padding: 10px; display: inline-block; margin-top: 1rem; max-width: 100%; }
   .qr svg { display: block; max-width: 100%; height: auto; }
-  details { margin-top: 2rem; background: var(--card); border-radius: 14px; padding: .9rem 1rem; }
-  summary { cursor: pointer; font-weight: 700; }
+  .made { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; color: var(--dim); margin-top: .8rem; }
+  details { margin-top: 1.2rem; }
+  summary { cursor: pointer; font-weight: 600; color: var(--dim); }
   button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
   [hidden] { display: none !important; }
 </style>
@@ -51,66 +58,88 @@
 <main>
   <div class="brand">PICKLED DRIP</div>
 
+  <!-- Opened with a setup link: only adding it. -->
   <section id="s-recipe" hidden>
-    <h1 id="r-title">Set up from a link</h1>
-    <div class="host">
+    <h1 id="r-title">Add a playlist</h1>
+    <div class="card">
       <div class="domain" id="r-domain"></div>
       <div class="full" id="r-full" hidden></div>
       <p id="r-intro"></p>
+      <p id="r-ours"></p>
       <p id="r-http"></p>
-      <p id="r-kinds"></p>
       <p class="note" id="r-note" hidden></p>
     </div>
     <a class="go" id="open" href="#">Open in Pickled Drip</a>
     <button type="button" class="go alt" id="tv">Send to my TV</button>
-    <div class="steps" id="tv-steps" hidden>
-      On your TV, open Pickled Drip › Settings › Playlists &amp; guide › Add a playlist › <b>From your phone</b>, and scan its code with
-      this phone. The page that opens offers this setup: you type your login there, it's encrypted on this phone for your TV only, and
-      your TV asks before adding it. If that page doesn't offer it, choose <b>Setup link</b> there and paste this page's address.
-    </div>
-    <p>Your login is typed in Pickled Drip (or on the TV's page) and sent only to the server named above. This page never sees it.</p>
+    <p class="said" id="tv-said" hidden>Now scan your TV's code. The page that opens will offer this setup link.</p>
+    <h2>How to add it</h2>
+    <ol>
+      <li>On this phone, tablet or computer: tap <b>Open in Pickled Drip</b>, then type your own username and password.</li>
+      <li>On a TV: open Pickled Drip › Settings › Playlists &amp; guide › Add a playlist › <b>From your phone</b>, and scan the TV's code with this phone.</li>
+      <li>The page that opens offers this setup link. Type your username and password there and send it to the TV.</li>
+    </ol>
+    <p id="r-foot"></p>
   </section>
 
   <section id="s-bad" hidden>
-    <h1 id="bad-h">This setup link isn't valid.</h1>
+    <h1 id="bad-h">This setup link doesn't work.</h1>
     <p>Ask whoever gave you the link for a new one.</p>
   </section>
 
+  <!-- Opened without one: what a setup link is, and making one in three steps. -->
   <section id="s-none" hidden>
     <h1>Setup links</h1>
-    <p>A setup link lets you add a playlist to Pickled Drip by typing only your own login. Pickled Drip doesn't provide playlists or setup
-      links: whoever gave you yours made it.</p>
-  </section>
+    <p>A setup link lets someone add a playlist by typing only their own login.</p>
+    <button type="button" class="go" id="start">Make a setup link</button>
 
-  <details id="maker">
-    <summary>Make a setup link</summary>
-    <p>For whoever runs a playlist service. Paste a link with your own login in it; this page finds the username and password, takes
-      them out and makes a link anyone can use with their own login. Everything happens on this page: nothing is uploaded or stored.</p>
-    <label for="m-name">Name</label>
-    <input id="m-name" type="text" maxlength="40" autocomplete="off">
-    <label for="m-user">Your username <small>(only to find it in the links)</small></label>
-    <input id="m-user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <label for="m-pass">Your password <small>(only to find it in the links)</small></label>
-    <input id="m-pass" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <label>Links <small>(each with your login in it, all on one server; up to 40)</small></label>
-    <div id="m-rows"></div>
-    <button type="button" class="ghost" id="m-add">Add another link</button>
-    <label for="m-guide">Guide link <small>(optional, XMLTV, same server)</small></label>
-    <input id="m-guide" type="url" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <label for="m-note">Note <small>(optional, shown to whoever opens the link; 200 characters)</small></label>
-    <input id="m-note" type="text" maxlength="200" autocomplete="off">
-    <label for="m-id">Id <small>(optional: keep it the same in a newer link, so apps offer to update)</small></label>
-    <input id="m-id" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <button type="button" class="go" id="m-make">Make the link</button>
-    <div class="err" id="m-err" role="alert"></div>
-    <div id="m-out" hidden>
-      <label for="m-link">Your setup link</label>
-      <textarea id="m-link" readonly></textarea>
-      <button type="button" class="ghost" id="m-copy">Copy</button>
-      <div class="qr" id="m-qr"></div>
-      <p>The link holds the server and the paths, never your login. Check it before you share it.</p>
+    <div id="m1" hidden>
+      <h2>1 · Paste one of your playlist links</h2>
+      <p>The address you use to add your playlist, with your username and password in it.</p>
+      <input id="m-link" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="http://…" aria-label="Playlist link">
+      <details>
+        <summary>More options</summary>
+        <label for="m-name">Name</label>
+        <input id="m-name" type="text" maxlength="40" autocomplete="off">
+        <label>More links (each on the same server)</label>
+        <div id="m-rows"></div>
+        <button type="button" class="link" id="m-addrow">Add another link</button>
+        <label for="m-guide">Guide link</label>
+        <input id="m-guide" type="url" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <label for="m-note">Message for whoever opens it</label>
+        <input id="m-note" type="text" maxlength="200" autocomplete="off">
+      </details>
+      <button type="button" class="go" id="m-next">Next</button>
+      <div class="err" id="m1-err" role="alert"></div>
     </div>
-  </details>
+
+    <div id="m2" hidden>
+      <h2>2 · Is this right?</h2>
+      <div class="shown" id="m-shown"></div>
+      <div class="found">Username: <span id="m-u" style="background:#FFD27A"></span></div>
+      <div class="found">Password: <span id="m-p" style="background:#7ADFFF"></span></div>
+      <div id="m-fix" hidden>
+        <label for="m-user">Your username</label>
+        <input id="m-user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <label for="m-pass">Your password</label>
+        <input id="m-pass" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <button type="button" class="go" id="m-yes">Yes, make the link</button>
+      <button type="button" class="link" id="m-wrong">That's not right</button>
+      <div class="err" id="m2-err" role="alert"></div>
+    </div>
+
+    <div id="m3" hidden>
+      <h2>3 · Here's your link</h2>
+      <div class="qr" id="m-qr"></div>
+      <div class="made" id="m-out"></div>
+      <button type="button" class="go" id="m-copy">Copy link</button>
+      <p>Anyone who opens this gets the playlist's address, not your login. They type their own username and password.</p>
+      <p>Send it to someone, post it, or scan it with another device.</p>
+      <h2>What happens next</h2>
+      <p id="m-next-said"></p>
+      <button type="button" class="link" id="m-again">Start again</button>
+    </div>
+  </section>
 
   <noscript><p>This page needs JavaScript.</p></noscript>
 </main>
@@ -282,9 +311,10 @@ var PDRecipe = (function () {
     return parseJSON(text);
   }
 
-  var WORDS = { invalid: "This setup link isn't valid.", newer: "This setup link is from a newer version of Pickled Drip — update the app." };
-  function intro(r) { return "This setup adds " + r.lists.length + (r.lists.length === 1 ? " list" : " lists") + " from " + r.domain + ". It wasn't made by Pickled Drip."; }
-  function transport(r) { return r.secure ? "Encrypted (https)" : "Not encrypted (http): the login travels as plain text"; }
+  var WORDS = { invalid: "This setup link doesn't work.", newer: "This setup link needs a newer version of Pickled Drip. Update the app." };
+  var NOT_OURS = "This link wasn't made by Pickled Drip.";
+  function intro(r) { return "This adds " + r.lists.length + (r.lists.length === 1 ? " list" : " lists") + " from " + r.domain + "."; }
+  function transport(r) { return r.secure ? "Secure connection" : "Not a secure connection: your login is sent without encryption"; }
 
   // ---- the maker: one example link with your own login → templates, never the login itself.
 
@@ -295,65 +325,83 @@ var PDRecipe = (function () {
     var q = u.searchParams, user = q.get("username") || q.get("user") || q.get("u") || "", pass = q.get("password") || q.get("pass") || q.get("p") || "";
     if (!user || !pass) {
       var seg = u.pathname.split("/").filter(Boolean).map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
-      var i = ["live", "movie", "series", "get"].indexOf((seg[0] || "").toLowerCase()) >= 0 ? 1 : 0;
-      if (seg.length >= i + 2) { user = user || seg[i]; pass = pass || seg[i + 1]; }
+      // Only the known shape (/live/<user>/<pass>/…): any two path parts would be a guess.
+      if (["live", "movie", "series", "get"].indexOf((seg[0] || "").toLowerCase()) >= 0 && seg.length >= 4) { user = user || seg[1]; pass = pass || seg[2]; }
     }
     return user && pass ? { user: user, pass: pass } : null;
   }
 
   // An example link with the login in it → {base, path} with {username}/{password} in its place.
   function template(example, user, pass) {
-    var u; try { u = new URL(String(example).trim()); } catch (e) { return { error: "That isn't a web address." }; }
-    if (u.protocol !== "http:" && u.protocol !== "https:") return { error: "It has to start with http:// or https://." };
-    if (u.username || u.password) return { error: "Put the login in the link's path or query, not before the server's name." };
-    if (!user || !pass) return { error: "Say which part is the username and which is the password." };
+    var u; try { u = new URL(String(example).trim()); } catch (e) { return { error: "That isn't a link. It starts with http:// or https://." }; }
+    if (u.protocol !== "http:" && u.protocol !== "https:") return { error: "That isn't a link. It starts with http:// or https://." };
+    if (u.username || u.password) return { error: "We couldn't find a username and password in that link. Tap That's not right and type them." };
+    if (!user || !pass) return { error: "We couldn't find a username and password in that link. Tap That's not right and type them." };
     var b = u.protocol + "//" + u.host, p = u.pathname + u.search;
     function swap(s, v, ph) { [v, encodeURIComponent(v), encode(v)].forEach(function (f) { if (f) s = s.split(f).join(ph); }); return s; }
     // The longer one first, so a username inside the password isn't cut out of it.
     if (pass.length >= user.length) { p = swap(p, pass, "{password}"); p = swap(p, user, "{username}"); }
     else { p = swap(p, user, "{username}"); p = swap(p, pass, "{password}"); }
-    if (p.indexOf("{username}") < 0 && p.indexOf("{password}") < 0) return { error: "Your login wasn't found in that link." };
+    if (p.indexOf("{username}") < 0 && p.indexOf("{password}") < 0) return { error: "We couldn't find a username and password in that link. Tap That's not right and type them." };
     return { base: b, path: p };
+  }
+
+  // The example link in pieces for showing: [{text, mark: "user" | "pass" | null}] (step 2, "Is this right?").
+  function highlight(example, user, pass) {
+    var s = String(example || ""), marks = [];
+    [[pass, "pass"], [user, "user"]].sort(function (a, b) { return String(b[0]).length - String(a[0]).length; }).forEach(function (pair) {
+      if (!pair[0]) return;
+      [pair[0], encodeURIComponent(pair[0]), encode(pair[0])].forEach(function (f) {
+        for (var i = s.indexOf(f); i >= 0 && f; i = s.indexOf(f, i + f.length)) {
+          if (!marks.some(function (m) { return i < m.end && i + f.length > m.start; })) marks.push({ start: i, end: i + f.length, mark: pair[1] });
+        }
+      });
+    });
+    marks.sort(function (a, b) { return a.start - b.start; });
+    var out = [], at = 0;
+    marks.forEach(function (m) { if (m.start > at) out.push({ text: s.slice(at, m.start), mark: null }); out.push({ text: s.slice(m.start, m.end), mark: m.mark }); at = m.end; });
+    if (at < s.length) out.push({ text: s.slice(at), mark: null });
+    return out;
   }
 
   // Make the recipe and its link. `spec` = {name, id, lists: [{example, kind, label}], guide, note};
   // the login is used to find itself in the examples and is checked to be nowhere in the output.
   function make(spec, user, pass) {
-    if (String(user).length < 3 || String(pass).length < 3) return { error: "The username and password must be at least 3 characters to be found and taken out safely." };
+    if (String(user).length < 3 || String(pass).length < 3) return { error: "That username or password is too short to remove safely." };
     var out = { v: 1 }, baseURL = null;
     if (spec.id) out.id = spec.id;
-    out.n = String(spec.name || "").trim();
+    out.n = String(spec.name || "").trim().slice(0, MAX.name);
     out.l = [];
     var all = (spec.lists || []).filter(function (l) { return String(l.example || "").trim(); });
-    if (!all.length) return { error: "Paste at least one link." };
+    if (!all.length) return { error: "That isn't a link. It starts with http:// or https://." };
     for (var i = 0; i < all.length; i++) {
       var t = template(all[i].example, user, pass);
-      if (t.error) return { error: "Link " + (i + 1) + ": " + t.error };
-      if (baseURL === null) baseURL = t.base; else if (t.base.toLowerCase() !== baseURL.toLowerCase()) return { error: "Link " + (i + 1) + " is on another server. Every link has to be on " + baseURL + "." };
+      if (t.error) return { error: t.error };
+      if (baseURL === null) baseURL = t.base; else if (t.base.toLowerCase() !== baseURL.toLowerCase()) return { error: "Every link has to be on the same server as the first one." };
       var item = { p: t.path }; if (all[i].kind && all[i].kind !== "other") item.k = all[i].kind; if (all[i].label) item.t = String(all[i].label).trim();
       out.l.push(item);
     }
     out.b = baseURL;
+    if (!out.n) out.n = (function () { try { return domain(new URL(baseURL).hostname); } catch (e) { return "Playlist"; } })().slice(0, MAX.name);
     if (String(spec.guide || "").trim()) {
       var g = template(spec.guide, user, pass);
-      if (g.error && g.error !== "Your login wasn't found in that link.") return { error: "Guide: " + g.error };
       var gb = g.base || (function () { try { var x = new URL(String(spec.guide).trim()); return x.protocol + "//" + x.host; } catch (e) { return null; } })();
-      if (!gb || gb.toLowerCase() !== baseURL.toLowerCase()) return { error: "The guide link has to be on " + baseURL + " too." };
+      if (!gb || gb.toLowerCase() !== baseURL.toLowerCase()) return { error: "Every link has to be on the same server as the first one." };
       out.g = g.path || (function () { var x = new URL(String(spec.guide).trim()); return x.pathname + x.search; })();
     }
     if (String(spec.note || "").trim()) out.note = String(spec.note).trim();
     var text = JSON.stringify(out);
     var checked = parseJSON(text);
-    if (checked.error) return { error: "That doesn't make a valid setup link (check the name, the links and their kinds)." };
+    if (checked.error) return { error: "That link can't be made into a setup link." };
     // The login must not be in what is shared, in any form.
     var low = text.toLowerCase();
     var forms = [user, pass, encodeURIComponent(user), encodeURIComponent(pass), encode(user), encode(pass)];
-    for (var j = 0; j < forms.length; j++) if (forms[j] && low.indexOf(String(forms[j]).toLowerCase()) >= 0) return { error: "Your login is still in one of the links, so no setup link was made. Check that each link uses the same username and password." };
+    for (var j = 0; j < forms.length; j++) if (forms[j] && low.indexOf(String(forms[j]).toLowerCase()) >= 0) return { error: "Your login is still in the link, so we didn't make it." };
     return { json: text, link: SITE + "#r=" + b64uEncode(text), recipe: checked.recipe };
   }
 
   return { parse: parse, parseJSON: parseJSON, fill: fill, encode: encode, domain: domain, detect: detect, template: template, make: make,
-           b64uEncode: b64uEncode, words: WORDS, intro: intro, transport: transport, SITE: SITE, MAX: MAX };
+           highlight: highlight, b64uEncode: b64uEncode, words: WORDS, notOurs: NOT_OURS, intro: intro, transport: transport, SITE: SITE, MAX: MAX };
 })();
 if (typeof module !== "undefined") module.exports.PDRecipe = PDRecipe;
 /*RECIPE-END*/
@@ -495,63 +543,95 @@ var PDQR = (function () {
 })();
 if (typeof module !== "undefined") module.exports.PDQR = PDQR;
 /*QR-END*/
-(function () {
-  if (typeof document === "undefined") return;
+var PDSetupPage = (function () {
+  if (typeof document === "undefined") return null;
   var $ = function (id) { return document.getElementById(id); };
-  var KIND = { live: "Live", movies: "Movies", series: "Shows", other: "Other" };
   window.addEventListener("hashchange", function () { location.reload(); });
   var p = /(^|[#&])r=/.test(location.hash) ? PDRecipe.parse(location.hash) : null;
-  if (!p) { $("s-none").hidden = false; $("maker").open = true; }
-  else if (p.error) { $("bad-h").textContent = PDRecipe.words[p.error]; $("s-bad").hidden = false; }
-  else {
-    var r = p.recipe, frag = location.hash.replace(/^#/, "");
-    $("r-title").textContent = "Set up " + r.name;
+
+  // ---- opened with a setup link
+  if (p && p.error) { $("bad-h").textContent = PDRecipe.words[p.error]; $("s-bad").hidden = false; return { mode: "bad" }; }
+  if (p) {
+    var r = p.recipe;
+    $("r-title").textContent = "Add " + r.name;
     $("r-domain").textContent = r.domain;
     if (r.host !== r.domain) { $("r-full").textContent = r.host; $("r-full").hidden = false; }
     $("r-intro").textContent = PDRecipe.intro(r);
+    $("r-ours").textContent = PDRecipe.notOurs;
     $("r-http").textContent = PDRecipe.transport(r);
-    if (!r.secure) $("r-http").className = "http";
-    var counts = {}; r.lists.forEach(function (l) { counts[l.kind] = (counts[l.kind] || 0) + 1; });
-    $("r-kinds").textContent = Object.keys(KIND).filter(function (k) { return counts[k]; }).map(function (k) { return KIND[k] + " " + counts[k]; }).join(" · ");
-    if (r.note) { $("r-note").textContent = "Note from whoever made this link: " + r.note; $("r-note").hidden = false; }
-    $("open").href = "pickleddrip://setup#" + frag;
+    if (!r.secure) $("r-http").className = "warn";
+    if (r.note) { $("r-note").textContent = "Message from whoever made this link: " + r.note; $("r-note").hidden = false; }
+    $("r-foot").textContent = "Your username and password go only to " + r.domain + ". This page never sees them.";
+    $("open").href = "pickleddrip://setup#" + location.hash.replace(/^#/, "");
     $("tv").onclick = function () {
       // Remembered on this phone (this site only) for the TV's page to offer; never sent anywhere.
       try { localStorage.setItem("pd.setup", JSON.stringify({ link: location.href, at: Date.now() })); } catch (e) {}
-      $("tv-steps").hidden = false;
+      $("tv-said").hidden = false;
     };
     $("s-recipe").hidden = false;
+    return { mode: "receive" };
   }
 
-  // ---- the maker
-  function row(example) {
+  // ---- opened without one: the maker, one step at a time
+  $("s-none").hidden = false;
+  var found = null, made = null;
+  function step(n) { ["m1", "m2", "m3"].forEach(function (id, i) { $(id).hidden = i + 1 !== n; }); $("start").hidden = n > 0; }
+  function err(id, t) { $(id).textContent = t || ""; }
+  function row() {
+    if ($("m-rows").children.length >= PDRecipe.MAX.lists - 1) return;
     var d = document.createElement("div"); d.className = "row";
-    var i = document.createElement("input"); i.type = "url"; i.autocomplete = "off"; i.setAttribute("autocapitalize", "none"); i.spellcheck = false; i.value = example || "";
-    i.placeholder = "http://…"; i.setAttribute("aria-label", "Link");
+    var i = document.createElement("input"); i.type = "url"; i.autocomplete = "off"; i.setAttribute("autocapitalize", "none"); i.spellcheck = false; i.placeholder = "http://…"; i.setAttribute("aria-label", "Another link");
     var s = document.createElement("select"); s.setAttribute("aria-label", "This list has");
-    Object.keys(KIND).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = KIND[k]; s.appendChild(o); });
-    s.value = "other";
-    i.addEventListener("change", function () {
-      if (!$("m-user").value && !$("m-pass").value) { var d2 = PDRecipe.detect(i.value); if (d2) { $("m-user").value = d2.user; $("m-pass").value = d2.pass; } }
-    });
+    [["other", "Other"], ["live", "Live"], ["movies", "Movies"], ["series", "Shows"]].forEach(function (k) { var o = document.createElement("option"); o.value = k[0]; o.textContent = k[1]; s.appendChild(o); });
     d.appendChild(i); d.appendChild(s); $("m-rows").appendChild(d);
   }
-  row();
-  $("m-add").onclick = function () { if ($("m-rows").children.length < PDRecipe.MAX.lists) row(); };
-  $("m-make").onclick = function () {
-    $("m-err").textContent = ""; $("m-out").hidden = true;
-    var lists = Array.prototype.map.call($("m-rows").children, function (d) { return { example: d.children[0].value, kind: d.children[1].value }; });
-    var m = PDRecipe.make({ name: $("m-name").value, id: $("m-id").value.trim(), lists: lists, guide: $("m-guide").value, note: $("m-note").value },
-      $("m-user").value.trim(), $("m-pass").value);
-    if (m.error) { $("m-err").textContent = m.error; return; }
-    $("m-link").value = m.link;
-    try { $("m-qr").innerHTML = PDQR.svg(m.link, 320); } catch (e) { $("m-qr").textContent = "Too long for a QR code: share the link instead."; }
-    $("m-out").hidden = false;
+  function show(link, login) {
+    var box = $("m-shown"); box.textContent = "";
+    PDRecipe.highlight(link, login.user, login.pass).forEach(function (seg) {
+      if (!seg.mark) { box.appendChild(document.createTextNode(seg.text)); return; }
+      var m = document.createElement("mark"); m.className = seg.mark; m.textContent = seg.text; box.appendChild(m);
+    });
+    $("m-u").textContent = login.user; $("m-p").textContent = login.pass;
+  }
+  function spec() {
+    var lists = [{ example: $("m-link").value, kind: "other" }];
+    Array.prototype.forEach.call($("m-rows").children, function (d) { if (d.children[0].value.trim()) lists.push({ example: d.children[0].value, kind: d.children[1].value }); });
+    return { name: $("m-name").value, lists: lists, guide: $("m-guide").value, note: $("m-note").value };
+  }
+  $("start").onclick = function () { step(1); $("m-link").focus(); };
+  $("m-addrow").onclick = row;
+  $("m-next").onclick = function () {
+    err("m1-err");
+    var t = PDRecipe.template($("m-link").value, "x", "y");
+    if (t.error && /isn't a link/.test(t.error)) { err("m1-err", t.error); return; }
+    found = PDRecipe.detect($("m-link").value) || { user: "", pass: "" };
+    $("m-user").value = found.user; $("m-pass").value = found.pass;
+    $("m-fix").hidden = !!(found.user && found.pass);
+    show($("m-link").value.trim(), found);
+    if (!found.user || !found.pass) err("m2-err", "We couldn't find a username and password in that link. Tap That's not right and type them.");
+    else err("m2-err");
+    step(2);
+  };
+  function refresh() { found = { user: $("m-user").value.trim(), pass: $("m-pass").value }; show($("m-link").value.trim(), found); err("m2-err"); }
+  $("m-user").addEventListener("input", refresh); $("m-pass").addEventListener("input", refresh);
+  $("m-wrong").onclick = function () { $("m-fix").hidden = false; $("m-user").focus(); };
+  $("m-yes").onclick = function () {
+    err("m2-err");
+    var m = PDRecipe.make(spec(), found.user, found.pass);
+    if (m.error) { err("m2-err", m.error); return; }
+    made = m;
+    $("m-out").textContent = m.link;
+    try { $("m-qr").innerHTML = PDQR.svg(m.link, 300); $("m-qr").hidden = false; } catch (e) { $("m-qr").hidden = true; }
+    $("m-next-said").textContent = "Whoever opens it sees " + m.recipe.domain + " and types their own login. On a TV, they scan the TV's code first.";
+    $("m-copy").textContent = "Copy link";
+    step(3);
   };
   $("m-copy").onclick = function () {
-    var t = $("m-link"); t.select();
-    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(function () { $("m-copy").textContent = "Copied"; }, function () {});
+    if (made && navigator.clipboard) navigator.clipboard.writeText(made.link).then(function () { $("m-copy").textContent = "Copied"; }, function () {});
   };
+  $("m-again").onclick = function () { made = null; found = null; $("m-link").value = ""; step(1); };
+  step(0);
+  return { mode: "make" };
 })();
 </script>
 </body>

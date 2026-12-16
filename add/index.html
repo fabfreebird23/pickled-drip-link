@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nFfez5zGX83Zf69TGHQ0PEqXJS3VyVaErtCKdRLhacE='; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ixSX4X6e214MNMCnklIE0m9ljuqQ+/k4idi7gDIdCl0='; style-src 'unsafe-inline'; connect-src https://twkqfwxdraajfepdykjj.supabase.co; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="pd-api" content="https://twkqfwxdraajfepdykjj.supabase.co">
 <title>Add your playlist - Pickled Drip</title>
 <style>
@@ -92,9 +92,9 @@
         <div id="r-note" style="margin-top:.3rem;white-space:pre-wrap" hidden></div>
       </div>
       <div id="r-login" hidden>
-        <label for="ruser">Email or username</label>
+        <label for="ruser">Your username or email</label>
         <input id="ruser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
-        <label for="rpass">Password</label>
+        <label for="rpass">Your password</label>
         <div class="pw"><input id="rpass" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="ghost" id="rshow">Show</button></div>
       </div>
     </div>
@@ -379,9 +379,10 @@ var PDRecipe = (function () {
     return parseJSON(text);
   }
 
-  var WORDS = { invalid: "This setup link isn't valid.", newer: "This setup link is from a newer version of Pickled Drip — update the app." };
-  function intro(r) { return "This setup adds " + r.lists.length + (r.lists.length === 1 ? " list" : " lists") + " from " + r.domain + ". It wasn't made by Pickled Drip."; }
-  function transport(r) { return r.secure ? "Encrypted (https)" : "Not encrypted (http): the login travels as plain text"; }
+  var WORDS = { invalid: "This setup link doesn't work.", newer: "This setup link needs a newer version of Pickled Drip. Update the app." };
+  var NOT_OURS = "This link wasn't made by Pickled Drip.";
+  function intro(r) { return "This adds " + r.lists.length + (r.lists.length === 1 ? " list" : " lists") + " from " + r.domain + "."; }
+  function transport(r) { return r.secure ? "Secure connection" : "Not a secure connection: your login is sent without encryption"; }
 
   // ---- the maker: one example link with your own login → templates, never the login itself.
 
@@ -392,65 +393,83 @@ var PDRecipe = (function () {
     var q = u.searchParams, user = q.get("username") || q.get("user") || q.get("u") || "", pass = q.get("password") || q.get("pass") || q.get("p") || "";
     if (!user || !pass) {
       var seg = u.pathname.split("/").filter(Boolean).map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
-      var i = ["live", "movie", "series", "get"].indexOf((seg[0] || "").toLowerCase()) >= 0 ? 1 : 0;
-      if (seg.length >= i + 2) { user = user || seg[i]; pass = pass || seg[i + 1]; }
+      // Only the known shape (/live/<user>/<pass>/…): any two path parts would be a guess.
+      if (["live", "movie", "series", "get"].indexOf((seg[0] || "").toLowerCase()) >= 0 && seg.length >= 4) { user = user || seg[1]; pass = pass || seg[2]; }
     }
     return user && pass ? { user: user, pass: pass } : null;
   }
 
   // An example link with the login in it → {base, path} with {username}/{password} in its place.
   function template(example, user, pass) {
-    var u; try { u = new URL(String(example).trim()); } catch (e) { return { error: "That isn't a web address." }; }
-    if (u.protocol !== "http:" && u.protocol !== "https:") return { error: "It has to start with http:// or https://." };
-    if (u.username || u.password) return { error: "Put the login in the link's path or query, not before the server's name." };
-    if (!user || !pass) return { error: "Say which part is the username and which is the password." };
+    var u; try { u = new URL(String(example).trim()); } catch (e) { return { error: "That isn't a link. It starts with http:// or https://." }; }
+    if (u.protocol !== "http:" && u.protocol !== "https:") return { error: "That isn't a link. It starts with http:// or https://." };
+    if (u.username || u.password) return { error: "We couldn't find a username and password in that link. Tap That's not right and type them." };
+    if (!user || !pass) return { error: "We couldn't find a username and password in that link. Tap That's not right and type them." };
     var b = u.protocol + "//" + u.host, p = u.pathname + u.search;
     function swap(s, v, ph) { [v, encodeURIComponent(v), encode(v)].forEach(function (f) { if (f) s = s.split(f).join(ph); }); return s; }
     // The longer one first, so a username inside the password isn't cut out of it.
     if (pass.length >= user.length) { p = swap(p, pass, "{password}"); p = swap(p, user, "{username}"); }
     else { p = swap(p, user, "{username}"); p = swap(p, pass, "{password}"); }
-    if (p.indexOf("{username}") < 0 && p.indexOf("{password}") < 0) return { error: "Your login wasn't found in that link." };
+    if (p.indexOf("{username}") < 0 && p.indexOf("{password}") < 0) return { error: "We couldn't find a username and password in that link. Tap That's not right and type them." };
     return { base: b, path: p };
+  }
+
+  // The example link in pieces for showing: [{text, mark: "user" | "pass" | null}] (step 2, "Is this right?").
+  function highlight(example, user, pass) {
+    var s = String(example || ""), marks = [];
+    [[pass, "pass"], [user, "user"]].sort(function (a, b) { return String(b[0]).length - String(a[0]).length; }).forEach(function (pair) {
+      if (!pair[0]) return;
+      [pair[0], encodeURIComponent(pair[0]), encode(pair[0])].forEach(function (f) {
+        for (var i = s.indexOf(f); i >= 0 && f; i = s.indexOf(f, i + f.length)) {
+          if (!marks.some(function (m) { return i < m.end && i + f.length > m.start; })) marks.push({ start: i, end: i + f.length, mark: pair[1] });
+        }
+      });
+    });
+    marks.sort(function (a, b) { return a.start - b.start; });
+    var out = [], at = 0;
+    marks.forEach(function (m) { if (m.start > at) out.push({ text: s.slice(at, m.start), mark: null }); out.push({ text: s.slice(m.start, m.end), mark: m.mark }); at = m.end; });
+    if (at < s.length) out.push({ text: s.slice(at), mark: null });
+    return out;
   }
 
   // Make the recipe and its link. `spec` = {name, id, lists: [{example, kind, label}], guide, note};
   // the login is used to find itself in the examples and is checked to be nowhere in the output.
   function make(spec, user, pass) {
-    if (String(user).length < 3 || String(pass).length < 3) return { error: "The username and password must be at least 3 characters to be found and taken out safely." };
+    if (String(user).length < 3 || String(pass).length < 3) return { error: "That username or password is too short to remove safely." };
     var out = { v: 1 }, baseURL = null;
     if (spec.id) out.id = spec.id;
-    out.n = String(spec.name || "").trim();
+    out.n = String(spec.name || "").trim().slice(0, MAX.name);
     out.l = [];
     var all = (spec.lists || []).filter(function (l) { return String(l.example || "").trim(); });
-    if (!all.length) return { error: "Paste at least one link." };
+    if (!all.length) return { error: "That isn't a link. It starts with http:// or https://." };
     for (var i = 0; i < all.length; i++) {
       var t = template(all[i].example, user, pass);
-      if (t.error) return { error: "Link " + (i + 1) + ": " + t.error };
-      if (baseURL === null) baseURL = t.base; else if (t.base.toLowerCase() !== baseURL.toLowerCase()) return { error: "Link " + (i + 1) + " is on another server. Every link has to be on " + baseURL + "." };
+      if (t.error) return { error: t.error };
+      if (baseURL === null) baseURL = t.base; else if (t.base.toLowerCase() !== baseURL.toLowerCase()) return { error: "Every link has to be on the same server as the first one." };
       var item = { p: t.path }; if (all[i].kind && all[i].kind !== "other") item.k = all[i].kind; if (all[i].label) item.t = String(all[i].label).trim();
       out.l.push(item);
     }
     out.b = baseURL;
+    if (!out.n) out.n = (function () { try { return domain(new URL(baseURL).hostname); } catch (e) { return "Playlist"; } })().slice(0, MAX.name);
     if (String(spec.guide || "").trim()) {
       var g = template(spec.guide, user, pass);
-      if (g.error && g.error !== "Your login wasn't found in that link.") return { error: "Guide: " + g.error };
       var gb = g.base || (function () { try { var x = new URL(String(spec.guide).trim()); return x.protocol + "//" + x.host; } catch (e) { return null; } })();
-      if (!gb || gb.toLowerCase() !== baseURL.toLowerCase()) return { error: "The guide link has to be on " + baseURL + " too." };
+      if (!gb || gb.toLowerCase() !== baseURL.toLowerCase()) return { error: "Every link has to be on the same server as the first one." };
       out.g = g.path || (function () { var x = new URL(String(spec.guide).trim()); return x.pathname + x.search; })();
     }
     if (String(spec.note || "").trim()) out.note = String(spec.note).trim();
     var text = JSON.stringify(out);
     var checked = parseJSON(text);
-    if (checked.error) return { error: "That doesn't make a valid setup link (check the name, the links and their kinds)." };
+    if (checked.error) return { error: "That link can't be made into a setup link." };
     // The login must not be in what is shared, in any form.
     var low = text.toLowerCase();
     var forms = [user, pass, encodeURIComponent(user), encodeURIComponent(pass), encode(user), encode(pass)];
-    for (var j = 0; j < forms.length; j++) if (forms[j] && low.indexOf(String(forms[j]).toLowerCase()) >= 0) return { error: "Your login is still in one of the links, so no setup link was made. Check that each link uses the same username and password." };
+    for (var j = 0; j < forms.length; j++) if (forms[j] && low.indexOf(String(forms[j]).toLowerCase()) >= 0) return { error: "Your login is still in the link, so we didn't make it." };
     return { json: text, link: SITE + "#r=" + b64uEncode(text), recipe: checked.recipe };
   }
 
   return { parse: parse, parseJSON: parseJSON, fill: fill, encode: encode, domain: domain, detect: detect, template: template, make: make,
-           b64uEncode: b64uEncode, words: WORDS, intro: intro, transport: transport, SITE: SITE, MAX: MAX };
+           highlight: highlight, b64uEncode: b64uEncode, words: WORDS, notOurs: NOT_OURS, intro: intro, transport: transport, SITE: SITE, MAX: MAX };
 })();
 if (typeof module !== "undefined") module.exports.PDRecipe = PDRecipe;
 /*RECIPE-END*/
@@ -509,9 +528,9 @@ if (typeof module !== "undefined") module.exports.PDRecipe = PDRecipe;
     $("err").textContent = "";
     $("r-domain").textContent = recipe.domain;
     $("r-full").textContent = recipe.host; $("r-full").hidden = recipe.host === recipe.domain;
-    $("r-intro").textContent = PDRecipe.intro(recipe);
+    $("r-intro").textContent = PDRecipe.intro(recipe) + " " + PDRecipe.notOurs;
     $("r-http").textContent = PDRecipe.transport(recipe); $("r-http").style.color = recipe.secure ? "" : "#FF8A7A";
-    $("r-note").textContent = recipe.note ? "Note from whoever made this link: " + recipe.note : ""; $("r-note").hidden = !recipe.note;
+    $("r-note").textContent = recipe.note ? "Message from whoever made this link: " + recipe.note : ""; $("r-note").hidden = !recipe.note;
     if (!$("name").value) $("name").value = recipe.name;
   }
   $("rlink").addEventListener("input", showRecipe);
@@ -551,7 +570,7 @@ if (typeof module !== "undefined") module.exports.PDRecipe = PDRecipe;
   function buildRecipe() {
     if (!recipe) return { field: "rlink", error: "Paste the setup link you were given." };
     var u = $("ruser").value.trim(), pw = $("rpass").value, name = $("name").value.trim().slice(0, 40);
-    if (recipe.needsLogin && (!u || !pw)) return { field: !u ? "ruser" : "rpass", error: "Type your email or username and your password." };
+    if (recipe.needsLogin && (!u || !pw)) return { field: !u ? "ruser" : "rpass", error: "Type your username or email and your password." };
     if (u.length > 256 || pw.length > 256) return { field: u.length > 256 ? "ruser" : "rpass", error: "That's longer than a login can be." };
     var out = { v: 1, kind: "recipe", recipe: JSON.parse(recipe.raw) };
     if (u) out.username = u; if (pw) out.password = pw; if (name) out.name = name;
